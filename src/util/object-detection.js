@@ -22,6 +22,7 @@ class ObjectDetection {
      * @returns {Promise<PredictionResult>}
      */
     static predict(absolutePathInput, classes) {
+        // TODO: split this into a new jsb-server repo
         if (!env.getBool("OBJDETECT_ENABLED")) throw new Error("ObjectDetection is disabled on this system");
         if (!path.isAbsolute(absolutePathInput)) throw new Error("Path must be absolute");
         if (!fs.existsSync(absolutePathInput)) throw new Error("Input cannot be non-existent path");

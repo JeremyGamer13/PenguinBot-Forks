@@ -15,6 +15,7 @@ class RemoveBackground {
      * @returns {Promise<void>} absolutePathOutput will be the result
      */
     static async remove(absolutePathInput, absolutePathOutput) {
+        // TODO: split this into a new jsb-server repo
         if (!env.getBool("REMOVEBACKGROUND_ENABLED")) throw new Error("RemoveBackground is disabled on this system");
         if (!path.isAbsolute(absolutePathInput)) throw new Error("Path must be absolute");
         if (!fs.existsSync(absolutePathInput)) throw new Error("Input cannot be non-existent path");

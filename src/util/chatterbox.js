@@ -5,6 +5,7 @@ const childProcess = require("child_process");
 
 const env = require("./env-util");
 
+// TODO: split this into a new jsb-server repo
 class Chatterbox {
     /**
      * Generate Chatterbox AI-voice-cloning TTS.
