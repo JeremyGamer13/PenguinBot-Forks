@@ -37,8 +37,6 @@ class BotEvent extends BaseBotEvent {
         if (message.author.system) return;
         if (message.system) return;
 
-        const isTestingInPublic = this.isInTestMode && !(env.getBool("CHECK_FOR_DEFAULT_TEST_SERVERS") && message.guildId === "746156168560508950")
-
         // ignore #spam
         if (
             message.channel.id === configuration.channels.spam

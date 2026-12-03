@@ -4,14 +4,16 @@ const childProcess = require("child_process");
 
 const discord = require("discord.js");
 
-const RVC = require('../../../util/rvc');
-const RVCModels = require('../../../util/rvc-models');
+const configuration = require("../../../config.js");
 
-const TTS = require('../../../util/tts');
-const env = require("../../../util/env-util");
+const RVC = require('../../../util/rvc.js');
+const RVCModels = require('../../../util/rvc-models.js');
+
+const TTS = require('../../../util/tts.js');
+const env = require("../../../util/env-util.js");
 const BotState = require("../../../util/bot-state.js");
-const FFmpegUtil = require('../../../util/ffmpeg-util');
-const TempFolder = require('../../../util/temp-folder');
+const FFmpegUtil = require('../../../util/ffmpeg-util.js');
+const TempFolder = require('../../../util/temp-folder.js');
 const DiscordUtility = require("../../../util/utility-discord.js");
 
 const BaseCommand = require("../../../classes/base-command.js");
@@ -53,8 +55,7 @@ class Command extends BaseCommand {
                 throw new Error("RVC Model unavailable outside of personal");
 
             let replyMessage = null;
-            const canCheckTestServers = env.getBool("CHECK_FOR_DEFAULT_TEST_SERVERS");
-            const wasMessageSentInTestServer = !canCheckTestServers ? false : message.guildId === "746156168560508950";
+            const wasMessageSentInTestServer = configuration.servers.testing.includes(message.guildId);
             if (voiceModel.usage !== RVCModels.USAGE_FREE && (!wasMessageSentInTestServer)) {
                 replyMessage = await message.reply("# me and ishowspeed need to approve your TTS"
                     + "\n" + "Please wait for your TTS to be accepted."

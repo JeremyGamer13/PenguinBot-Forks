@@ -4,16 +4,18 @@ const childProcess = require("child_process");
 
 const discord = require("discord.js");
 
-const RVC = require('../../../util/rvc');
-const RVCModels = require('../../../util/rvc-models');
+const configuration = require("../../../config.js");
 
-const env = require("../../../util/env-util");
-const Demucs = require('../../../util/demucs');
+const RVC = require('../../../util/rvc.js');
+const RVCModels = require('../../../util/rvc-models.js');
+
+const env = require("../../../util/env-util.js");
+const Demucs = require('../../../util/demucs.js');
 const BotState = require("../../../util/bot-state.js");
-const FFmpegUtil = require('../../../util/ffmpeg-util');
-const TempFolder = require('../../../util/temp-folder');
+const FFmpegUtil = require('../../../util/ffmpeg-util.js');
+const TempFolder = require('../../../util/temp-folder.js');
 const DiscordUtility = require("../../../util/utility-discord.js");
-const downloadAttachments = require('../../../util/download-attachments');
+const downloadAttachments = require('../../../util/download-attachments.js');
 
 const BaseCommand = require("../../../classes/base-command.js");
 
@@ -152,8 +154,7 @@ class Command extends BaseCommand {
             if (voiceModel.usage === RVCModels.USAGE_PERSONAL && !BotState.request("isInPersonalMode"))
                 throw new Error("RVC Model unavailable outside of personal");
 
-            const canCheckTestServers = env.getBool("CHECK_FOR_DEFAULT_TEST_SERVERS");
-            const wasMessageSentInTestServer = !canCheckTestServers ? false : message.guildId === "746156168560508950";
+            const wasMessageSentInTestServer = configuration.servers.testing.includes(message.guildId);
             if (voiceModel.usage !== RVCModels.USAGE_FREE && (!wasMessageSentInTestServer)) {
                 await replyMessage.edit("# me and ishowspeed need to approve your audio"
                     + "\n" + "Please wait for your audio to be accepted."

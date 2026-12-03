@@ -4,13 +4,15 @@ const childProcess = require("child_process");
 
 const discord = require("discord.js");
 
-const Chatterbox = require("../../../util/chatterbox");
-const ChatterboxConditionals = require("../../../util/chatterbox-conditionals");
+const configuration = require("../../../config.js");
 
-const env = require("../../../util/env-util");
+const Chatterbox = require("../../../util/chatterbox.js");
+const ChatterboxConditionals = require("../../../util/chatterbox-conditionals.js");
+
+const env = require("../../../util/env-util.js");
 const BotState = require("../../../util/bot-state.js");
-const FFmpegUtil = require('../../../util/ffmpeg-util');
-const TempFolder = require('../../../util/temp-folder');
+const FFmpegUtil = require('../../../util/ffmpeg-util.js');
+const TempFolder = require('../../../util/temp-folder.js');
 const DiscordUtility = require("../../../util/utility-discord.js");
 
 const BaseCommand = require("../../../classes/base-command.js");
@@ -61,8 +63,7 @@ class Command extends BaseCommand {
                 throw new Error("Conditionals unavailable outside of personal");
 
             let replyMessage = null;
-            const canCheckTestServers = env.getBool("CHECK_FOR_DEFAULT_TEST_SERVERS");
-            const wasMessageSentInTestServer = !canCheckTestServers ? false : message.guildId === "746156168560508950";
+            const wasMessageSentInTestServer = configuration.servers.testing.includes(message.guildId);
             const needToRequestApproval = conditionalsVoice.usage !== ChatterboxConditionals.USAGE_FREE && (!wasMessageSentInTestServer);
             if (needToRequestApproval) {
                 replyMessage = await message.reply("# me and ishowspeed need to approve your Chatterbox"
