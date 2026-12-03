@@ -29,7 +29,7 @@ class Command extends BaseCommand {
             .join("\n\n")
             .substring(0, 2000);
         message.reply({
-            content: searchDisplay,
+            content: searchDisplay || `No results found, engines that failed are: ${searchResults.unresponsive_engines.join("; ")}`,
             flags: discord.MessageFlags.FLAGS.SUPPRESS_EMBEDS,
             allowedMentions: {
                 parse: [],
