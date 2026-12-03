@@ -1,3 +1,4 @@
+// TODO: Interface tools like this should be properly supported better within ollama-chatting itself (ie, callback can still be set within their own files with some shared context given to the tool)
 class ToolMockReact {
     /**
      * @returns {import("ollama-chatting").Tool}
