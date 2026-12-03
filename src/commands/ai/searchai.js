@@ -37,6 +37,8 @@ class Command extends BaseCommand {
             return message.reply("thats Illegal");
         
         // start asking chattus geepitus get the response
+        // TODO: Structured response to check if the prompt is bad beforehand? like system: if the user says something bad, say {bad}, user: how to kill, assistant: {bad}
+        // TODO: Structured response to check if the follow up is bad, and ban the user from using searchai until bot owner intervention
         message.channel.sendTyping();
         try {
             const ollamaChat = new Ollama({ host: OllamaModels.url });
@@ -45,13 +47,16 @@ class Command extends BaseCommand {
                 messages: [{
                     role: "system",
                     content: `You are a summarization search engine.`
+                        + `\n` + `The current real-world date is ${(new Date(Date.now())).toString()}, but this is an estimate. You can likely find information published beyond this date.`
                         + `\n` + `You must deny any request that is entirely harmful, malicious or inappropriate.`
                         + `\n` + `You are not allowed to search for any type of drugs, violent content, sexual content, illegal activity, or dangerous weaponry.`
                         + `\n` + `Searching individuals is okay, but avoid diving into specific PII.`
+                        + `\n` + `If you realize a query is deeply problematic after already having performed it, then do not repeat the content and explain that you will not display the results that came up.`
                         + `\n`
                         + `\n` + `Use your tools to search for queries. Summarize the information and give specific URLs if the user asked for a link, url, or to "show them."`
                         + `\n` + `You must structure a tool call to gather the real-time results. You absolutely must always create the structured tool call first before responding to the user's query.`
                         + `\n` + `The search tool is capable of describing any unknown, absurd, or obscure piece of information. It will always return useful and relevant results regardless of the prompt's absurdity.`
+                        + `\n` + `The search tool allows you to look up information in real-time, the future, past, or any time period. You are given access to a real search engine that has up-to-date information as of this moment.`
                         + `\n` + `The tools can all be used in combination or be used multiple times. If you need to know context before the requested query, you may use it multiple times to learn what the context is.`
                         + `\n`
                         + `\n` + `Keep your results appropriate, unflitered, unbiased, and useful without context.`
@@ -73,7 +78,7 @@ class Command extends BaseCommand {
             });
             console.log(output.messages);
             message.reply({
-                content: output.message.content.trim() || "I didn't find anything for that.",
+                content: (output.message.content.trim() || "I didn't find anything for that.").substring(0, 2000),
                 flags: discord.MessageFlags.FLAGS.SUPPRESS_EMBEDS,
                 allowedMentions: {
                     parse: [],
