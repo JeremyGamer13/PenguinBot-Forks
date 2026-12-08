@@ -29,13 +29,16 @@ class ToolSearch {
         const query = String(call.function.arguments.query).trim().substring(0, 256);
         if (!query) return "No results found.";
         const searchResults = await SearXNG.search(query);
-        if (searchResults.number_of_results <= 0) return "No results found.";
-        return searchResults.results.map((result, index) => `--- START OF RESULT ${index + 1} ---`
+        if (searchResults.results.length <= 0) return "No results found.";
+        
+        const niceFormattedResults = searchResults.results.map((result, index) => `--- START OF RESULT ${index + 1} ---`
             + "\n" + `* Title: ${result.title}`
             + "\n" + `* URL: ${result.url}`
             + "\n" + `* Found this result on: ${result.engine}`
             + "\n" + `${(result.content || "No content found for this result.").substring(0, 300)}`
             + "\n" + `--- END OF RESULT ${index + 1} ---`).slice(0, 10).join("\n\n");
+        console.log("-------------\n\nI tried to search for the query: ", query, "\n\n\n-------\n\n\n", niceFormattedResults);
+        return niceFormattedResults;
     }
 }
 

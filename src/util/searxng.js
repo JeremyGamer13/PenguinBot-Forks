@@ -51,7 +51,23 @@ class SearXNG {
      * A basic list of search engines to use.
      * @type {SearXNGEngine[]}
      */
-    static defaultEngines = ["duckduckgo", "google", "wikipedia"];
+    static defaultEngines = [
+        "duckduckgo",
+        "google",
+        "wikipedia",
+        "bing",
+        "grokipedia",
+        "presearch",
+        "qwant",
+        "stackoverflow",
+        "superuser",
+        "privacywall",
+        "startpage",
+        "yandex",
+        "yahoo",
+        "mojeek",
+        "brave",
+    ];
     
     /**
      * Search for a search query on the specified engines.

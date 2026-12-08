@@ -14,6 +14,7 @@ class TTS {
      * @returns {Buffer}
      */
     static async speak(text, model = "google", language = "en", name) {
+        // TODO: split this into a new jsb-server repo which exposes what voices are available & such
         const endpoint = `/api/tts?text=${encodeURIComponent(text)}&model=${encodeURIComponent(model)}&lang=${encodeURIComponent(language)}${name ? `&name=${encodeURIComponent(name)}` : ""}`;
         const result = await fetchNodeApi(endpoint);
         if (!result.ok) {

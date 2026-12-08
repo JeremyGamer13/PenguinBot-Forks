@@ -2,8 +2,11 @@ const discord = require("discord.js");
 
 const SearXNG = require("../../util/searxng.js");
 
-class Command {
+const BaseCommand = require("../../classes/base-command.js");
+
+class Command extends BaseCommand {
     constructor() {
+        super();
         this.name = "search";
         this.description = "admin only search for testing";
         this.attributes = {
@@ -26,7 +29,7 @@ class Command {
             .join("\n\n")
             .substring(0, 2000);
         message.reply({
-            content: searchDisplay,
+            content: searchDisplay || `No results found, engines that failed are: ${searchResults.unresponsive_engines.join("; ")}`,
             flags: discord.MessageFlags.FLAGS.SUPPRESS_EMBEDS,
             allowedMentions: {
                 parse: [],

@@ -7,6 +7,7 @@ const childProcess = require("child_process");
 const env = require("./env-util");
 const execPromise = nodeUtil.promisify(childProcess.exec);
 
+// TODO: split this into a new jsb-server repo
 class Demucs {
     /**
      * Splits the instrumental and vocal stems into 2 wav files, which are dumped into the tempDir provided
