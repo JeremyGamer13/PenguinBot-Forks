@@ -136,6 +136,7 @@ const BotEventEmitter = require("./util/bot-event-emitter.js");
         preventRuntimeChanges: env.getBool('PREVENT_UPDATES'),
 
         // JG: Random thihngs
+        // TODO: Replace nodeApi presets with GSEDesktop presets when GSEDesktop is done
         nodeApiPresets: {},
         nodeApiOverlays: env.getBool("STATE_DEFAULT_NODEAPIOVERLAYS_PERSONAL") ? isInPersonalMode : env.getBool("STATE_DEFAULT_NODEAPIOVERLAYS"),
         nodeApiAudios: env.getBool("STATE_DEFAULT_NODEAPIAUDIOS_PERSONAL") ? isInPersonalMode : env.getBool("STATE_DEFAULT_NODEAPIAUDIOS"),
