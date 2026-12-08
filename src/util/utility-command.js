@@ -100,6 +100,7 @@ class CommandUtility {
      * @returns {Promise<boolean>}
      */
     requestApproval(replyMessage, incomingMessage, requestDetails, files) {
+        // TODO: Maybe this could be cleaner to use this.message and such now in modern penguinbot code
         if (this.state.isInPersonalMode)
             return new Promise((resolve) => resolve(incomingMessage.guildId === "1104194940172521524"
                 || incomingMessage.guildId === "746156168560508950"

@@ -6,6 +6,7 @@ const systemInformation = require("systeminformation");
 const env = require('../../util/env-util');
 const configuration = require("../../config.js");
 
+const BotState = require("../../util/bot-state.js");
 const HostUtility = require("../../util/utility-host.js");
 const BaseCommand = require("../../classes/base-command.js");
 
@@ -120,8 +121,8 @@ class Command extends BaseCommand {
         }, {
             name: 'JG details',
             value: `${deviceLabel}: (`
-                + `${util.request("isInPersonalMode") ? "personal" : "public"}`
-                + `, ` + `${util.request("isInTestMode") ? "testing" : "production"}`
+                + `${BotState.state.isInPersonalMode ? "personal" : "public"}`
+                + `, ` + `${BotState.state.isInTestMode ? "testing" : "production"}`
                 + ")",
             inline: false
         });

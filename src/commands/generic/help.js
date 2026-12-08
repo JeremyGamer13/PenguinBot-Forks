@@ -3,6 +3,7 @@ const path = require("path");
 
 const discord = require("discord.js");
 
+const BotState = require("../../util/bot-state.js");
 const stateFill = require("../../util/state-fill.js");
 const OptionType = require('../../util/optiontype.js');
 const CommandRegistry = require("../../util/command-registry.js");
@@ -138,12 +139,14 @@ class Command extends BaseCommand {
     }
 
     async presetsCommand(message, args, util) {
-        const commands = util.request('commands');
-        const prefixPresets = util.request("prefixPresets");
+        // TODO: Temporary
+        throw new Error("Presets are currently disabled in Jeremy Stream Bot. See <https://github.com/JeremyGamer13/PenguinBot-Forks/issues/2>");
+
+        const prefixPresets = BotState.state.prefixPresets;
         args[0] = args[0].slice(prefixPresets.length);
         if (!args[0]) args.shift();
 
-        const presetHelp = commands["helppresets"];
+        const presetHelp = CommandRegistry.commands.get("helppresets");
         if (!presetHelp) throw new Error("No command named helppresets");
         return await presetHelp.invoke(message, args, util);
     }
@@ -153,7 +156,7 @@ class Command extends BaseCommand {
         if (!args[0] || args[0] === 'all')
             return await this.handleSendingList(message, args, util);
         // jg: send helppresets if preset command
-        if (args[0].startsWith(util.request("prefixPresets")))
+        if (args[0].startsWith(BotState.state.prefixPresets))
             return await this.presetsCommand(message, args, util);
 
         // we are explaining a command
