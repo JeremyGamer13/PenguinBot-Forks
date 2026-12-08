@@ -7,7 +7,7 @@ const vlcBlockedTerms = tryCatch(() => require("../resources/vlc-blocked-terms.j
 
 class VLCMediaPlayer {
     static client = !env.getBool("VLC_MEDIA_ENABLED") ? null : new VLC.Client({
-        ip: "localhost",
+        ip: env.get("VLC_MEDIA_IP"),
         port: env.getNumber("VLC_MEDIA_PORT"),
         password: env.get("VLC_MEDIA_PASSWORD"),
     });
