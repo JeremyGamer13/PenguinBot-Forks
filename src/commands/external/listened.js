@@ -47,15 +47,12 @@ class Command extends BaseCommand {
     async viewSong(message, fileName, util) {
         const information = VLCTracker.getSong(fileName);
 
-        const cleanedName = VLCMediaPlayer.cleanUpName(fileName);
-        const potentialYouTubeIdMatch = fileName.match(/\[([a-zA-Z0-9_-]{11})\]/);
-        const titleMentionMarkdown = potentialYouTubeIdMatch ? `[**${cleanedName}**](<https://youtu.be/${potentialYouTubeIdMatch[1]}>)` : `**${cleanedName}**`;
-
+        const styledName = VLCMediaPlayer.styleUpName(fileName, true);
         const skippedPercent = 1 - ((information.playTime) / Math.max(1, information.duration * information.appearances));
 
         const embed = new discord.MessageEmbed();
         embed.setColor('#2e9feb');
-        embed.setDescription(titleMentionMarkdown
+        embed.setDescription(`**${styledName}**`
             + "\n" + `⌛ ${FormatTime.formatTime(information.duration * 1000)} - Listened to for ${FormatTime.formatTime(information.playTime * 1000)}`
             + "\n" + ProgressBar("blue", 10, (1 - skippedPercent) * 100)
             + "\n" + "-#" + " " + `~${(skippedPercent * 100).toFixed(1)}% of this song is skipped`);
@@ -86,7 +83,7 @@ class Command extends BaseCommand {
             const songPage = await VLCTracker.getLeaderboard(page, songsOnOnePage);
             maxPages = songPage.totalPages;
 
-            const songList = songPage.entries.map(song => `**${song.rank}.** ${VLCMediaPlayer.cleanUpName(song.fileName)}`);
+            const songList = songPage.entries.map(song => `**${song.rank}.** ${VLCMediaPlayer.styleUpName(song.fileName, true)}`);
             embed.setDescription(songList.join('\n') || "Nothing to show here!");
             embed.setFooter({ text: `Page ${page + 1} - ${maxPages} | ${songPage.totalSongs} played so far` });
 
