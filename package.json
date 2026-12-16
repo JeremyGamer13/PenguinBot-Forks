@@ -40,7 +40,7 @@
     "json5": "^2.2.3",
     "jsonrepair": "^3.14.0",
     "mathjs": "^15.2.0",
-    "ollama-chatting": "^2.0.3",
+    "ollama-chatting": "^3.0.1",
     "omggif": "^1.0.10",
     "penguinmod": "github:PenguinMod/PenguinMod-ApiModule",
     "sharp": "^0.35.4",

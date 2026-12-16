@@ -7,8 +7,8 @@ const Canvas = require('canvas');
 const cssColor = require("@asamuzakjp/css-color");
 
 const BotState = require("../../../util/bot-state.js");
-const resizePng = require("../../../util/resize-png.js");
 const TempFolder = require('../../../util/temp-folder.js');
+const { resizePng } = require("../../../util/resize-png.js");
 const DiscordUtility = require("../../../util/utility-discord.js");
 const ObjectDetection = require('../../../util/object-detection.js');
 const getProminentColor = require("../../../util/get-prominent-color.js");

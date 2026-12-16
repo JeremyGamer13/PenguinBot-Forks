@@ -42,12 +42,8 @@ class OllamaTools {
                     ToolTest.getRepresentation(),
                 ];
             case "rob":
-                // NOTE: these can allow conversational tools & topic starters like "im listening to xyz"
                 return [
-                    ...(vlcEnabled ? [ToolVLCListening.getRepresentation()] : []),
-                    ToolSystemInfo.getRepresentation(),
                     ToolPause.getRepresentation(),
-                    ToolSearch.getRepresentation(),
                     ToolMockRob.getRepresentation(),
                 ];
             case "search-overview":
