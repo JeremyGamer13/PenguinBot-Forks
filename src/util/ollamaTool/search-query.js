@@ -1,4 +1,4 @@
-const SearXNG = require("../../searxng.js");
+const SearXNG = require("../searxng.js");
 
 class ToolSearch {
     /**
@@ -23,7 +23,7 @@ class ToolSearch {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
     static async execute(call) {
         const query = String(call.function.arguments.query).trim().substring(0, 256);

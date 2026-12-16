@@ -1,5 +1,4 @@
-// TODO: Interface tools like this should be properly supported better within ollama-chatting itself (ie, callback can still be set within their own files with some shared context given to the tool)
-class ToolMockReact {
+class ToolReact {
     /**
      * @returns {import("ollama-chatting").Tool}
      */
@@ -9,6 +8,7 @@ class ToolMockReact {
             function: {
                 name: 'react',
                 description: 'React to the current user\'s message with an emoji. This attaches the specified emoji to their message.',
+                callback: this.execute.bind(this),
                 parameters: {
                     type: 'object',
                     required: ['emoji'],
@@ -21,10 +21,12 @@ class ToolMockReact {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
-     * @param {import('discord.js').Message} message 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
-    static async handle(call, message) {
+    static async execute(call) {
+        /** @type {import('discord.js').Message} */
+        const message = call.tool_context.message;
+
         try {
             await message.react(call.function.arguments.emoji);
             return `Reacted with the specified emoji.`;
@@ -34,4 +36,4 @@ class ToolMockReact {
     }
 }
 
-module.exports = ToolMockReact;
+module.exports = ToolReact;

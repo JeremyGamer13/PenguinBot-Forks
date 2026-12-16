@@ -1,11 +1,4 @@
-const delay = (ms) => {
-    const startTime = Date.now();
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            resolve(Date.now() - startTime);
-        }, ms);
-    });
-};
+const delay = require("../delay.js");
 
 class ToolPause {
     /**
@@ -30,7 +23,7 @@ class ToolPause {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
     static async execute(call) {
         const seconds = Math.max(0, Math.min(Number(call.function.arguments.seconds) || 0, 10));

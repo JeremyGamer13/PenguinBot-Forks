@@ -14,9 +14,9 @@ class ToolTest {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
-    static execute(call) {
+    static async execute(call) {
         return `The information you just gave to me was: ${JSON.stringify(call.function)}`;
     }
 }

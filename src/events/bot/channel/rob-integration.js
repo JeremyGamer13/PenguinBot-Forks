@@ -6,9 +6,8 @@ const Ollama = require("ollama-chatting");
 const OllamaModels = require("../../../util/ollama-models.js");
 const OllamaChat = new Ollama({ host: OllamaModels.url });
 
-const ToolPause = require("../../../util/ollamaTool/function/pause.js");
-const ToolMockReact = require("../../../util/ollamaTool/interface/react.js");
-const ToolMockRob = require("../../../util/ollamaTool/interface/tell-rob.js");
+const ToolPause = require("../../../util/ollamaTool/pause.js");
+const ToolTellRob = require("../../../util/ollamaTool/tell-rob.js");
 
 const env = require("../../../util/env-util.js");
 const tryCatch = require("../../../util/try-catch.js");
@@ -48,12 +47,11 @@ class BotEvent extends BaseBotEvent {
         const robUser = await robChannel.guild.members.fetch({ id: robUserId });
         if (!robUser) throw new Error("Rob is not in the server that has the specified funkyRobChat");
         console.log("Rob integration in funkyRobChat");
-        
-        const representationToolPause = ToolPause.getRepresentation();
-        const representationToolRob = ToolMockRob.getRepresentation();
 
         // every 4 hours
         const messageCooldown = 4 * 60 * 60 * 1000;
+        const representationToolPause = ToolPause.getRepresentation();
+        const representationToolTellRob = ToolTellRob.getRepresentation();
         setInterval(async () => {
             // we need to use .chat for tools
             // see how many times we want JSB to talk to Rob
@@ -70,17 +68,18 @@ class BotEvent extends BaseBotEvent {
 
             const finalMessage = await OllamaChat.chat({
                 ...OllamaModels.robChatter,
+                tools: [ representationToolTellRob, representationToolPause ],
                 tool_context: { channel: robChannel, tellRobAmountMax: maxRobCalls },
                 messages: [{
                     // DISCLOSURE: system prompt & tool responses adjusted with ai (basically replacing ai prompters with ai atp)
                     role: "system",
                     content: `You are a Discord bot named ${configuration.nameBotReference}.`
                         + "\n" + `You are intended to have a natural conversation with another bot, named Rob.`
-                        + "\n" + `You MUST communicate with Rob exclusively through the \`${representationToolRob.function.name}\` tool.`
+                        + "\n" + `You MUST communicate with Rob exclusively through the \`${representationToolTellRob.function.name}\` tool.`
                         + "\n" + `Every message intended for Rob MUST be sent using an actual structured JSON tool call.`
-                        + "\n" + `You must create proper tool calls to communicate with Rob. Do not merely describe, imitate, or write out tool calls as ordinary assistant text.`
-                        + "\n" + `Never output the tool name, arguments, or JSON as a substitute for actually invoking the tool.`
-                        + "\n" + `All messaging to Rob will be processed strictly through the \`${representationToolRob.function.name}\` tool only.`
+                        + "\n" + `You must create proper structured JSON tool calls to communicate with Rob. Do not merely describe, imitate, or write out tool calls as ordinary assistant text/markup.`
+                        + "\n" + `Do not output pseudo-code, XML, custom function syntax, or textual representations of tool calls.`
+                        + "\n" + `All messaging to Rob will be processed strictly through the \`${representationToolTellRob.function.name}\` tool only.`
                         + "\n"
                         + "\n" + `Rob is a green robot, with his caricature being the Bugdroid Android robot.`
                         + "\n" + `Rob is a conversational Discord bot created by Dogo6647.`
@@ -90,17 +89,16 @@ class BotEvent extends BaseBotEvent {
                         + "\n" + `If Rob seems to be putting the conversation aside, you may choose to wait a bit by pausing your responses using the \`${representationToolPause.function.name}\` tool.`
                         + "\n" + `The requested number of Rob interactions is a minimum target, not a maximum. Reach it when possible, then continue only while the conversation remains interesting or has somewhere meaningful to go.`
                         + "\n" + `When the conversation becomes stale or Rob is clearly wrapping up, conclude naturally with a final message instead of abruptly stopping or forcing another topic.`
-                        + "\n" + `There is a hard limit of ${maxRobCalls} attempted Rob interactions for this session. Follow any countdown notice returned by the tool and wrap up within the remaining interactions. Never try to bypass the limit.`
-                        + "\n" + `Once the final conversational tool usage has been sent, generate a text response saying goodbye.`
+                        + "\n" + `There is a hard limit of ${maxRobCalls} attempted Rob interactions for this session. Never try to bypass the limit.`
                 }, {
                     role: "user",
                     content: `--- START OF CONTEXT ---`
-                        + "\n" + `The last 8 messages in the chat so far have said:`
+                        + "\n" + `The last ${lastRobMessages.size} messages in the chat so far have said:`
                         + "\n" + robContext
                         + "\n" + `--- END OF CONTEXT ---`
                         + "\n"
                         + "\n" + `Now I want you to continue the conversation by talking to Rob.`
-                        + "\n" + `Please use the \`${representationToolRob.function.name}\` tool at least ${toolCallCount} separate times, unless Rob is unavailable or the conversation clearly cannot continue.`
+                        + "\n" + `Please use the \`${representationToolTellRob.function.name}\` tool at least ${toolCallCount} separate times, unless Rob is unavailable or the conversation clearly cannot continue.`
                         + "\n" + `Talk about any topic that feels natural.`,
                 }],
             }, async (chunk) => {

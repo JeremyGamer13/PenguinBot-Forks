@@ -2,7 +2,6 @@ const Ollama = require("ollama-chatting");
 const env = require("./env-util");
 
 const ollamaUrl = env.get("OLLAMA_URL");
-const OllamaTools = require("./ollama-tools");
 class OllamaModels {
     static url = ollamaUrl;
 
@@ -14,6 +13,7 @@ class OllamaModels {
      * having unique configs using the same model is fine.
      */
     // NOTE: These are all of type Ollama.ChatRequest but usually messages is overridden by the func that uses it
+    // NOTE: for tools, gemma gets confused without thinking enabled and cant make a tool call properly all the time
     // constant configs (settings dont change on runtime)
     /** genericIO should allow image & text input @type {Ollama.ChatRequest} */
     static genericIO = {
@@ -42,16 +42,14 @@ class OllamaModels {
     /** must have access to tools @type {Ollama.ChatRequest} */
     static robChatter = {
         model: "gemma4:e2b",
-        think: false,
+        think: true,
         timeout: 15 * 60 * 1000, // 15 minutes
-        tools: OllamaTools.getList("rob"),
     };
     /** must have access to tools @type {Ollama.ChatRequest} */
     static searchOverview = {
         model: "gemma4:e2b",
         think: true,
         timeout: 5 * 60 * 1000, // 5 minutes
-        tools: OllamaTools.getList("search-overview"),
     };
     /** @type {Ollama.ChatRequest} */
     static svgCoder = {

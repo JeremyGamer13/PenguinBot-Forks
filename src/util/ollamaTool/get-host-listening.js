@@ -1,5 +1,5 @@
-const VLCMediaPlayer = require('../../vlc-media-player.js');
-const VLCPoller = require('../../vlc-poller.js');
+const VLCPoller = require('../vlc-poller.js');
+const VLCMediaPlayer = require('../vlc-media-player.js');
 
 class ToolVLCListening {
     /**
@@ -17,9 +17,9 @@ class ToolVLCListening {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
-    static execute(call) {
+    static async execute(call) {
         const currentSong = VLCPoller.currentSong;
         if (!currentSong) return "Host is not listening to anything.";
         return `Host is listening to audio with raw name "${VLCMediaPlayer.cleanUpName(currentSong)}"`;

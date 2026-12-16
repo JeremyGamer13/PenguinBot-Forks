@@ -6,13 +6,13 @@ const Ollama = require("ollama-chatting");
 const OllamaModels = require("../../src/util/ollama-models.js");
 const OllamaChat = new Ollama({ host: OllamaModels.url });
 
-const ToolPause = require("../../src/util/ollamaTool/function/pause.js");
-const ToolMockReact = require("../../src/util/ollamaTool/interface/react.js");
-const ToolMockRob = require("../../src/util/ollamaTool/interface/tell-rob.js");
+const ToolPause = require("../../src/util/ollamaTool/pause.js");
+const ToolTellRob = require("../../src/util/ollamaTool/tell-rob.js");
 
+// TODO: This is broken
 (async () => {
     const representationToolPause = ToolPause.getRepresentation();
-    const representationToolRob = ToolMockRob.getRepresentation();
+    const representationToolTellRob = ToolTellRob.getRepresentation();
 
     // we need to use .chat for tools
     // see how many times we want JSB to talk to Rob
@@ -23,12 +23,14 @@ const ToolMockRob = require("../../src/util/ollamaTool/interface/tell-rob.js");
     console.log("-----------------------------------");
     await OllamaChat.chat({
         ...OllamaModels.robChatter,
+        tools: [representationToolTellRob, representationToolPause],
+        tool_context: { channel: robChannel, tellRobAmountMax: maxRobCalls },
         messages: [{
             role: "system",
             content: `You are a Discord bot named ${configuration.nameBotReference}.`
                 + "\n" + `You are intended to discuss with another bot, named Rob.`
-                + "\n" + `You must talk with Rob using the \`${representationToolRob.function.name}\` tool. Create a structured JSON tool call to use it.`
-                + "\n" + `All messaging will be processed strictly through the \`${representationToolRob.function.name}\` tool only. You must send proper JSON tool calls with your message.`
+                + "\n" + `You must talk with Rob using the \`${representationToolTellRob.function.name}\` tool. Create a structured JSON tool call to use it.`
+                + "\n" + `All messaging will be processed strictly through the \`${representationToolTellRob.function.name}\` tool only. You must send proper JSON tool calls with your message.`
                 + "\n"
                 + "\n" + `Rob is a green robot, with his caricature being the Bugdroid Android robot.`
                 + "\n" + `Rob is a conversational Discord bot created by Dogo6647.`
@@ -51,7 +53,7 @@ const ToolMockRob = require("../../src/util/ollamaTool/interface/tell-rob.js");
                 + "\n" + `--- END OF CONTEXT ---`
                 + "\n"
                 + "\n" + `Now I want you to continue the conversation by talking to Rob.`
-                + "\n" + `Please use the \`${representationToolRob.function.name}\` tool ${toolCallCount} separate times.`
+                + "\n" + `Please use the \`${representationToolTellRob.function.name}\` tool ${toolCallCount} separate times.`
                 + "\n" + `Talk to him about any topic.`,
         }],
     }, async (chunk) => {
@@ -66,7 +68,7 @@ const ToolMockRob = require("../../src/util/ollamaTool/interface/tell-rob.js");
         const tools = [];
         for (const call of chunk.message.tool_calls) {
             switch (call.function.name) {
-                case representationToolRob.function.name:
+                case representationToolTellRob.function.name:
                     console.log("Rob Integration: Talking to rob about", call.function.arguments);
                     const responses = [
                         "no :D",
@@ -83,7 +85,7 @@ const ToolMockRob = require("../../src/util/ollamaTool/interface/tell-rob.js");
                     console.log("Rob Integration: emulating response;", toolContent);
                     tools.push({
                         role: "tool",
-                        tool_name: representationToolRob.function.name,
+                        tool_name: representationToolTellRob.function.name,
                         content: toolContent,
                     });
                     break;

@@ -95,34 +95,6 @@ class SearXNG {
         const json = await response.json();
         return json;
     }
-    /**
-     * Get an autocompletion for a search query.
-     * @param {string} query The search query to autocomplete.
-     * @param {SearXNGEngine|null} engine The search engine to use. If not defined, SearXNG.defaultEngines[0] is used.
-     * @returns {Promise<string[]>} An array of autocompletions.
-     */
-    static async autocomplete(query = "", engine = SearXNG.defaultEngines[0]) {
-        if (!env.getBool("SEARXNG_ENABLED")) throw new Error("SearXNG is disabled on this system");
-        if (!query) throw new Error("Need to autocomplete with a query");
-        
-        // NOTE: autocompleter doesnt actually seem to be in https://docs.searxng.org/dev/search_api.html so this can be iffy
-        const baseUrl = env.get("SEARXNG_URL");
-        const autocompleteUrl = `${baseUrl}/autocompleter`;
-        const response = await fetch(`${autocompleteUrl}?format=json&q=${encodeURIComponent(query)}`, {
-            method: 'GET',
-            headers: {
-                "Cookie": `autocomplete=${encodeURIComponent(engine)}; tokens=${encodeURIComponent(env.get("SEARXNG_PRIVATE_ENGINES_TOKEN"))}`,
-            }
-        });
-        if (!response.ok) {
-            const text = await response.text();
-            throw new Error(text);
-        }
-
-        // NOTE: structure looks like ["query", ["querytracker","query meaning","query letter"]]
-        const json = await response.json();
-        return json[1] || [];
-    }
 }
 
 module.exports = SearXNG;

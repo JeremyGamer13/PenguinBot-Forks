@@ -1,8 +1,9 @@
 const systemInformation = require("systeminformation");
 
-const env = require("../../env-util.js");
-const configuration = require("../../../config.js");
-const FormatTime = require('../../format-time.js');
+const configuration = require("../../config.js");
+
+const env = require("../env-util.js");
+const FormatTime = require('../format-time.js');
 
 class ToolSystemInfo {
     /**
@@ -20,9 +21,9 @@ class ToolSystemInfo {
     }
 
     /**
-     * @param {import("ollama").ToolCall} call 
+     * @param {import("ollama-chatting").ToolCall} call 
      */
-    static execute(call) {
+    static async execute(call) {
         const timeInfo = systemInformation.time();
         const deviceUptime = FormatTime.formatTime(timeInfo.uptime * 1000);
 

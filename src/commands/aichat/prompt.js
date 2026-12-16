@@ -1,10 +1,8 @@
-const OllamaModels = require("../../util/ollama-models");
+const OllamaModels = require("../../util/ollama-models.js");
 
 const delay = require("../../util/delay.js");
-const tryCatch = require("../../util/try-catch");
-const AISharedChat = require("../../util/ai-chat");
-const ToolMockReact = require("../../util/ollamaTool/interface/react.js");
-const ToolMockRob = require("../../util/ollamaTool/interface/tell-rob.js");
+const tryCatch = require("../../util/try-catch.js");
+const AISharedChat = require("../../util/ai-chat.js");
 
 const BaseCommand = require("../../classes/base-command.js");
 
@@ -15,7 +13,6 @@ class Command extends BaseCommand {
         this.description = "tyea";
         this.attributes = {
             permission: 0,
-            unlisted: true,
             jgAiChatCommand: true,
             jgollamaConfigsInvolved: ["mutatableChatbot"],
         };
@@ -59,40 +56,14 @@ class Command extends BaseCommand {
                     content: args.join(" ") || "Hi",
                 }],
             }, async (chunk) => {
-                let contentToReturn = null;
-                // handle tool calls with the message
-                if (chunk.done && chunk.message.tool_calls) {
-                    const tools = [];
-                    for (const call of chunk.message.tool_calls) {
-                        switch (call.function.name) {
-                            case "react":
-                                tools.push({
-                                    role: "tool",
-                                    tool_name: "react",
-                                    content: await ToolMockReact.handle(call, message),
-                                });
-                                break;
-                            case "tell-rob":
-                                tools.push({
-                                    role: "tool",
-                                    tool_name: "tell-rob",
-                                    content: await ToolMockRob.handle(call, message.channel),
-                                });
-                                break;
-                        }
-                    }
-                    contentToReturn = tools;
-                }
-
                 // handle discord updates
                 const hasBeenLongEnough = (Date.now() - lastEditTime) > 1000;
-                if (!hasBeenLongEnough) return contentToReturn;
+                if (!hasBeenLongEnough) return;
 
                 const messageContent = (chunk.message.content ? chunk.message.content : `*${(chunk.message.thinking || "Generating...")}*`)
                     .trim().substring(0, 2000);
                 await workingMessage.edit({ content: messageContent || "???" });
                 lastEditTime = Date.now();
-                return contentToReturn;
             });
             // done generating
             while (!((Date.now() - lastEditTime) > 1000)) {

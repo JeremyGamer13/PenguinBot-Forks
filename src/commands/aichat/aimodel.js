@@ -1,7 +1,6 @@
 const configuration = require("../../config");
 
 const tryCatch = require("../../util/try-catch");
-const OllamaTools = require("../../util/ollama-tools");
 const OllamaModels = require("../../util/ollama-models");
 
 const BaseCommand = require("../../classes/base-command.js");
@@ -23,7 +22,6 @@ class Command extends BaseCommand {
         const model = args.shift();
         if (!configuration.funkyCapabilities.availableOllamaModels.includes(model)) throw new Error("Cant use that model man");
         const setThinking = String(args.shift());
-        const setToolset = args.shift();
         
         // set properties
         OllamaModels.mutatableChatbot.model = model;
@@ -37,23 +35,10 @@ class Command extends BaseCommand {
                 break;
         }
 
-        switch (setToolset) {
-            case "none":
-                OllamaModels.mutatableChatbot.tools = null;
-                break;
-            case null:
-            case undefined:
-                break;
-            default:
-                OllamaModels.mutatableChatbot.tools = OllamaTools.getList(setToolset);
-                break;
-        }
-
         // list new properties
         message.reply({
             content: `for next prompt i will use: \`${OllamaModels.mutatableChatbot.model}\``
-                + " " + `with \`think\` = \`${OllamaModels.mutatableChatbot.think}\``
-                + " " + `using toolset \`${setToolset || "*unchanged*"}\``,
+                + " " + `with \`think\` = \`${OllamaModels.mutatableChatbot.think}\``,
             allowedMentions: {
                 parse: [],
                 users: [],

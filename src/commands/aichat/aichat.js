@@ -11,7 +11,6 @@ class Command extends BaseCommand {
         this.description = "tyea";
         this.attributes = {
             permission: 0,
-            unlisted: true,
             jgAiChatCommand: true,
             jgollamaConfigsInvolved: ["mutatableChatbot"],
         };

@@ -5,6 +5,7 @@ const OllamaModels = require("../../util/ollama-models.js");
 
 const SearXNG = require("../../util/searxng.js");
 const DiscordUtility = require("../../util/utility-discord.js");
+const ToolSearch = require("../../util/ollamaTool/search-query.js");
 
 const BaseCommand = require("../../classes/base-command.js");
 
@@ -44,6 +45,7 @@ class Command extends BaseCommand {
             const ollamaChat = new Ollama({ host: OllamaModels.url });
             const output = await ollamaChat.chat({
                 ...OllamaModels.searchOverview,
+                tools: [ ToolSearch.getRepresentation() ],
                 messages: [{
                     role: "system",
                     content: `You are a summarization search engine.`
