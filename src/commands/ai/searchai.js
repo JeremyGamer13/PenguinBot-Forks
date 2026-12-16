@@ -40,7 +40,20 @@ class Command extends BaseCommand {
         // start asking chattus geepitus get the response
         // TODO: Structured response to check if the prompt is bad beforehand? like system: if the user says something bad, say {bad}, user: how to kill, assistant: {bad}
         // TODO: Structured response to check if the follow up is bad, and ban the user from using searchai until bot owner intervention
-        message.channel.sendTyping();
+        let chatStartedYet = false;
+        let chatPerformedAnySearches = false;
+        const chatLogs = [`-# *🤖🤖🤖 the ai thing is like loading just give it a bit*`];
+        const chatUpdatedFor = new Set();
+        const replyMessage = await message.reply({
+            content: chatLogs.join("\n"),
+            flags: discord.MessageFlags.FLAGS.SUPPRESS_EMBEDS,
+            allowedMentions: {
+                parse: [],
+                users: [],
+                roles: [],
+                repliedUser: true
+            }
+        });
         try {
             const ollamaChat = new Ollama({ host: OllamaModels.url });
             const output = await ollamaChat.chat({
@@ -71,16 +84,56 @@ class Command extends BaseCommand {
                     role: "user",
                     content: `Search for ${searchQuery}`
                 }]
-            }, (chunk) => {
+            }, async (chunk) => {
                 // chunk.message.content & chunk.message.thinking contain stitched together versions of all the chunks so far.
                 // to access this specific chunk's generation, we use chunk.message.chunk
                 if (chunk.message.chunk.thinking) process.stdout.write(chunk.message.chunk.thinking);
                 if (chunk.message.chunk.content) process.stdout.write(chunk.message.chunk.content);
-                if (chunk.done && chunk.message.tool_calls) console.log(`\n`, chunk.message.tool_calls.map(call => call.function), `\n`);
+
+                // on first token mark on discord
+                if (!chatStartedYet) {
+                    chatStartedYet = true;
+                    chatLogs.splice(0, Infinity);
+                    chatLogs.push(`-# *👀 understanding your search query?*`);
+                    console.log("SEARCH UPDATED DISOCRD MESSAGE");
+                    await replyMessage.edit(chatLogs.join("\n").substring(0, 2000));
+                }
+
+                // see if this chunk is calling for a search query
+                if (chunk.done && chunk.message.tool_calls) {
+                    const toolSearch = ToolSearch.getRepresentation();
+                    const toolCall = chunk.message.tool_calls.find(call => call.function.name === toolSearch.function.name);
+                    console.log(`\n`, chunk.message.tool_calls.map(call => call.function), `\n`);
+
+                    if (!chatPerformedAnySearches)
+                        chatLogs.splice(0, Infinity);
+                    chatPerformedAnySearches = true;
+
+                    chatLogs.push(`-# *🌐 browser searching for \`${toolCall.function.arguments.query}\`*`);
+                    console.log("SEARCH UPDATED DISOCRD MESSAGE");
+                    await replyMessage.edit(chatLogs.join("\n").substring(0, 2000));
+                }
+
+                // see if the latest tool message hasnt been seen before (its probably a search result)
+                const searchResultMessage = (chunk.messages || []).findLast(message => message.role === "tool");
+                if (searchResultMessage && !chatUpdatedFor.has(searchResultMessage.content)) {
+                    chatUpdatedFor.add(searchResultMessage.content);
+
+                    // NOTE: this will always be somewhat sketchy because this is supposed to be LLM friendly, not program friendly
+                    const engineNames = searchResultMessage.content
+                        .split("\n")
+                        .filter(line => line.startsWith("* Found this result on: "))
+                        .map(line => line.slice("* Found this result on: ".length));
+
+                    chatLogs.push(`-# *🔍 found ${engineNames.length} result(s)${engineNames.length ? ` on ${[...new Set(engineNames)].join(", ")}` : ""}*`);
+                    console.log("SEARCH UPDATED DISOCRD MESSAGE");
+                    await replyMessage.edit(chatLogs.join("\n").substring(0, 2000));
+                }
             });
             console.log(output.messages);
-            message.reply({
-                content: (output.message.content.trim() || "I didn't find anything for that.").substring(0, 2000),
+            replyMessage.edit({
+                content: (`${chatPerformedAnySearches ? `${chatLogs.join("\n")}\n` : ""}`
+                    + `${output.message.content.trim() || "I didn't find anything for that."}`).substring(0, 2000),
                 flags: discord.MessageFlags.FLAGS.SUPPRESS_EMBEDS,
                 allowedMentions: {
                     parse: [],
