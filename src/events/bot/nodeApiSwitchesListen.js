@@ -57,15 +57,19 @@ class BotEvent extends BaseBotEvent {
         if (this.lastIsCriticalBattery !== switches.isCriticalBattery) {
             if (switches.isCriticalBattery) {
                 console.warn("WARNING: BATTERY IS CRITICAL");
+
+                const mustShutdown = env.getBool("JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_BATTERY");
                 try {
                     await this.channel.send(`# <@${env.get("OWNER")}> BATTERY IS CRITICAL`
-                        + "\n" + `- Battery critical so we are force shutting down`
+                        + "\n" + `- Battery critical ${mustShutdown ? "so we are force" : "but not"} shutting down (JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_BATTERY)`
                         + "\n" + `- Expecting MinecraftWatchdog to deny new server starts`
                         + "\n" + `- Expecting Minecraft server to shutdown semi-gracefully/improperly`);
                 } catch (err) {
                     console.error(`ALERT FAILED: BATTERY IS CRITICAL`, err);
                 }
-                await HostUtility.shutdown();
+
+                if (mustShutdown)
+                    await HostUtility.shutdown();
             }
             this.lastIsCriticalBattery = switches.isCriticalBattery;
         }
@@ -101,13 +105,17 @@ class BotEvent extends BaseBotEvent {
         }
         if (this.lastIsShuttingDownCritical !== switches.isShuttingDownCritical) {
             if (switches.isShuttingDownCritical) {
-                console.log("NOTICE: Shutdown critical so we are force shutting down");
+                const mustShutdown = env.getBool("JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_SCHEDULED");
+                console.log(`NOTICE: Shutdown critical ${mustShutdown ? "so we are force shutting down" : "; though bot will not exit"} (JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_SCHEDULED)`);
+                
                 try {
-                    await this.channel.send(`# Shutdown critical so we are force shutting down`);
+                    await this.channel.send(`# Shutdown critical ${mustShutdown ? "so we are force shutting down" : "; though bot will not exit"} (JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_SCHEDULED)`);
                 } catch (err) {
-                    console.error(`ALERT FAILED: Shutdown critical so we are force shutting down`, err);
+                    console.error(`ALERT FAILED: Shutdown critical ${mustShutdown ? "so we are force shutting down" : "; though bot will not exit"} (JGNODEAPI_SWITCHES_LISTEN_JLAPTOP_SHUTDOWN_SCHEDULED)`, err);
                 }
-                await HostUtility.shutdown();
+
+                if (mustShutdown)
+                    await HostUtility.shutdown();
             }
             this.lastIsShuttingDownCritical = switches.isShuttingDownCritical;
         }
@@ -115,7 +123,6 @@ class BotEvent extends BaseBotEvent {
         // network
         if (this.lastIsPrimaryNetwork !== switches.isPrimaryNetwork) {
             // NOTE: We actually cant log to discord on lost primary network for obvious reasons
-            // TODO: Maybe we should disable fetching to jg_node_api in this state (except /api/switches)? But that should still work fine on other networks since the URL is on localhost.
             if (!switches.isPrimaryNetwork) {
                 console.warn("WARNING: Lost primary network? Stated by jg_node_api. Likely lost connection to discord gateway");
             } else {
