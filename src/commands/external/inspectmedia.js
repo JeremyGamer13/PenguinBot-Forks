@@ -17,7 +17,7 @@ class Command extends BaseCommand {
         this.name = "inspectmedia";
         this.description = "debug command";
         this.attributes = {
-            unlisted: true,
+            unlisted: false,
             lockedToCommands: true,
             permission: 0,
         };

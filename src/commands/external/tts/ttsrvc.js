@@ -26,7 +26,7 @@ class Command extends BaseCommand {
         this.descriptionLong = "RVC over  Text to speech (ai cover of tts)"
             + "\n" + "Acts like using {{prefix}}cover on a clip of tts from {{prefix}}ttsextra en david";
         this.attributes = {
-            unlisted: true,
+            unlisted: false,
             jgAiCoverCommand: true,
             permission: 0,
         };

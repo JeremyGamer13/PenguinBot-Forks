@@ -33,7 +33,7 @@ class Command extends BaseCommand {
                 "[fear]", "[gasp]", "[groan]", "[happy]", "[laugh]", "[narration]", "[sarcastic]", "[shush]", "[sigh]",
                 "[sniff]", "[surprised]", "[whispering]"].map(tag => `\`${tag}\``).join(", ");
         this.attributes = {
-            unlisted: true,
+            unlisted: false,
             jgAiCoverCommand: true,
             permission: 0,
         };
